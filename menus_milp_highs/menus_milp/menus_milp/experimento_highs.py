@@ -7,6 +7,11 @@ Instancias (las de la tabla "Resultados preliminares"):
     nivel2     |K|=7,  |I|=50   (25 proteínas, 25 complementos), base y extendido
     nivel3     |K|=14, |I|=100  (50 proteínas, 50 complementos), base y extendido
 
+    Instancias intermedias (cambian una sola dimensión respecto a nivel2/nivel3):
+    inter_14d_50i  |K|=14, |I|=50   = nivel 2 con 14 días
+    inter_7d_100i  |K|=7,  |I|=100  = nivel 3 con 7 días
+    python -m menus_milp.experimento_highs --instancias inter_14d_50i inter_7d_100i --corridas 3
+
     base       = modelo anterior con compras continuas (menus_milp.modelo_anterior)
     extendido  = modelo nuevo con ruteo (menus_milp.modelo_nuevo, objetivo ponderado λ=0.5)
 
@@ -56,7 +61,18 @@ INSTANCIAS = {
     "nivel3": dict(nombre="Sintética 3", tipo="sintetica", tiempo_limite=3600, modelos=("base", "extendido"),
                    params=dict(semilla=0, n_proteinas=50, n_complementos=50, recetas_extra_anterior=200,
                                recetas_comp_nuevo=200, n_tiendas=4, dias=14)),
+    # Intermedias entre nivel 2 y nivel 3: cambian UNA dimensión a la vez para aislar su efecto.
+    "inter_14d_50i": dict(nombre="Nivel 2 con 14 días", tipo="sintetica", tiempo_limite=3600,
+                          modelos=("base", "extendido"),
+                          params=dict(semilla=0, n_proteinas=25, n_complementos=25, recetas_extra_anterior=74,
+                                      recetas_comp_nuevo=28, n_tiendas=4, dias=14)),
+    "inter_7d_100i": dict(nombre="Nivel 3 con 7 días", tipo="sintetica", tiempo_limite=3600,
+                          modelos=("base", "extendido"),
+                          params=dict(semilla=0, n_proteinas=50, n_complementos=50, recetas_extra_anterior=200,
+                                      recetas_comp_nuevo=200, n_tiendas=4, dias=7)),
 }
+
+INSTANCIAS_TABLA = ("caso_real", "nivel1", "nivel2", "nivel3")
 
 # (variables, enteras, binarias, restricciones) de la tabla; None = no se revisa
 TAMANOS_ESPERADOS = {
@@ -77,8 +93,16 @@ def tamano_pulp(prob: pulp.LpProblem) -> dict:
     return dict(variables=len(vs), enteras=enteras, binarias=binarias, restricciones=len(prob.constraints))
 
 
-def construir(instancia: str, modelo: str):
-    """Regresa (prob, tamaño, función que verifica la solución y devuelve un dict)."""
+def construir(instancia: str, modelo: str, cambios_instancia: dict | None = None,
+              opciones_modelo: dict | None = None):
+    """Regresa (prob, tamaño, función que verifica la solución y devuelve un dict).
+
+    cambios_instancia: valores que reemplazan datos del modelo extendido después de generar la
+    instancia, p. ej. {"c_km": 32, "F": 50, "kappa": 400, "beta": 30} (atributos de inst.nuevo).
+    opciones_modelo: argumentos extra de construir_modelo_nuevo, p. ej. {"lam": 0.3}.
+    """
+    cambios_instancia = cambios_instancia or {}
+    opciones_modelo = opciones_modelo or {}
     cfg = INSTANCIAS[instancia]
     if modelo not in cfg["modelos"]:
         raise ValueError(f"La instancia {instancia} no tiene modelo {modelo}")
@@ -92,6 +116,12 @@ def construir(instancia: str, modelo: str):
         return prob, tamano_pulp(prob), verif
 
     inst = generar_instancia(**cfg["params"])
+    for k, val in cambios_instancia.items():
+        if not hasattr(inst.nuevo, k):
+            raise ValueError(f"La instancia no tiene el parámetro {k}")
+        setattr(inst.nuevo, k, val)
+    if cambios_instancia and modelo == "base":
+        raise ValueError("cambios_instancia sólo aplica al modelo extendido")
     if modelo == "base":
         mod = construir_modelo_anterior(inst, "continuas")
 
@@ -100,24 +130,32 @@ def construir(instancia: str, modelo: str):
             return dict(violaciones=len(rep.violaciones), primera_violacion=(rep.violaciones or [""])[0],
                         costo_recalculado=rep.objetivos["costo"])
     else:
-        mod = construir_modelo_nuevo(inst)
+        mod = construir_modelo_nuevo(inst, **opciones_modelo)
+        lam = opciones_modelo.get("lam", 0.5)
 
         def verif():
-            rep = verificar_nuevo(inst, mod.solucion())
+            sol = mod.solucion()
+            rep = verificar_nuevo(inst, sol)
             o = rep.objetivos
+            visitas = [(s, k) for (s, k), x in sol["gamma"].items() if x > 0.5]
             return dict(violaciones=len(rep.violaciones), primera_violacion=(rep.violaciones or [""])[0],
-                        costo_recalculado=0.5 * o["Z1"] + 0.5 * inst.nuevo.c_km * o["Z2"],
+                        costo_recalculado=lam * o["Z1"] + (1 - lam) * inst.nuevo.c_km * o["Z2"],
                         Z1=o["Z1"], Z2=o["Z2"], costo_compra=o["costo_compra"], distancia=o["distancia"],
-                        viajes=o["viajes"], recetas_activas=o["recetas_activas"])
+                        viajes=o["viajes"], recetas_activas=o["recetas_activas"],
+                        costo_logistico=inst.nuevo.c_km * o["Z2"],
+                        tiendas_distintas=len({s for s, _ in visitas}), visitas_totales=len(visitas),
+                        dias_con_viaje=" ".join(str(k) for k in sorted(rep.rutas) if rep.rutas[k]),
+                        rutas=" | ".join(f"d{k}:" + "-".join(map(str, r)) for k, r in sorted(rep.rutas.items()) if r))
     return mod.prob, tamano_pulp(mod.prob), verif
 
 
 def correr_corrida(instancia, modelo, semilla_solver, tiempo_limite=None, gap_relativo=0.0, hilos=None,
-                   carpeta_logs="logs_highs", revisar_tamano=True, mostrar=False, **opciones_highs) -> dict:
+                   carpeta_logs="logs_highs", revisar_tamano=True, mostrar=False, escenario="",
+                   cambios_instancia=None, opciones_modelo=None, **opciones_highs) -> dict:
     cfg = INSTANCIAS[instancia]
     tl = float(tiempo_limite if tiempo_limite is not None else cfg["tiempo_limite"])
     t0 = time.perf_counter()
-    prob, tam, verif = construir(instancia, modelo)
+    prob, tam, verif = construir(instancia, modelo, cambios_instancia, opciones_modelo)
     t_constr = time.perf_counter() - t0
     esperado = TAMANOS_ESPERADOS.get((instancia, modelo))
     obtenido = (tam["variables"], tam["enteras"], tam["binarias"], tam["restricciones"])
@@ -125,10 +163,14 @@ def correr_corrida(instancia, modelo, semilla_solver, tiempo_limite=None, gap_re
         raise RuntimeError(f"{instancia}/{modelo}: el modelo tiene {obtenido} (var, ent, bin, restr) "
                            f"y la tabla dice {esperado}. ¿Cambió el código o los parámetros?")
     os.makedirs(carpeta_logs, exist_ok=True)
-    ruta_log = os.path.join(carpeta_logs, f"{instancia}_{modelo}_seed{semilla_solver}_t{tl:g}.log")
+    ruta_log = os.path.join(carpeta_logs, f"{instancia}_{modelo}{'_' + escenario if escenario else ''}"
+                                          f"_seed{semilla_solver}_t{tl:g}.log")
     r = resolver_highs(prob, tl, semilla=semilla_solver, gap_relativo=gap_relativo, hilos=hilos,
                        ruta_log=ruta_log, mostrar=mostrar, **opciones_highs)
-    fila = dict(instancia=instancia, nombre=cfg["nombre"], modelo=modelo, semilla_solver=semilla_solver,
+    fila = dict(instancia=instancia, nombre=cfg["nombre"], modelo=modelo, escenario=escenario,
+                **{f"cambio_{k}": v for k, v in (cambios_instancia or {}).items()},
+                **{f"opcion_{k}": v for k, v in (opciones_modelo or {}).items()},
+                semilla_solver=semilla_solver,
                 tiempo_limite=tl, gap_relativo=gap_relativo, hilos=hilos if hilos is not None else "auto",
                 **{f"n_{k}": v for k, v in tam.items()}, tiempo_construccion_s=round(t_constr, 3))
     fila.update({k: v for k, v in r.como_dict().items() if k != "semilla_solver"})
@@ -159,7 +201,8 @@ def resumir(filas) -> list[dict]:
     """Agrega las corridas por (instancia, modelo, tiempo_limite, gap_relativo)."""
     grupos = {}
     for f in filas:
-        llave = (f["instancia"], f["modelo"], float(f["tiempo_limite"]), float(f["gap_relativo"]))
+        llave = (f["instancia"], f["modelo"], f.get("escenario", "") or "", float(f["tiempo_limite"]),
+                 float(f["gap_relativo"]))
         grupos.setdefault(llave, []).append(f)
 
     def est(vals, pref):
@@ -170,14 +213,16 @@ def resumir(filas) -> list[dict]:
                 f"{pref}_max": max(vals) if vals else None}
 
     out = []
-    for (inst, mod, tl, gr), fs in grupos.items():
+    for (inst, mod, esc, tl, gr), fs in grupos.items():
         objs = [_num(f["objetivo"]) for f in fs]
         cotas = [_num(f["cota"]) for f in fs]
         con_sol = [o for o in objs if o is not None]
         cotas_v = [c for c in cotas if c is not None]
         mejor_obj = min(con_sol) if con_sol else None
         mejor_cota = max(cotas_v) if cotas_v else None
-        fila = dict(instancia=inst, nombre=fs[0]["nombre"], modelo=mod, tiempo_limite=tl, gap_relativo=gr,
+        fila = dict(instancia=inst, nombre=fs[0]["nombre"], modelo=mod, escenario=esc,
+                    **{k: v for k, v in fs[0].items() if k.startswith(("cambio_", "opcion_"))},
+                    tiempo_limite=tl, gap_relativo=gr,
                     n_variables=fs[0]["n_variables"], n_enteras=fs[0]["n_enteras"], n_binarias=fs[0]["n_binarias"],
                     n_restricciones=fs[0]["n_restricciones"], corridas=len(fs), con_solucion=len(con_sol),
                     optimas=sum(1 for f in fs if f["estado"] == "optimo"),
@@ -190,6 +235,11 @@ def resumir(filas) -> list[dict]:
                                       if mejor_obj is not None and mejor_cota is not None else None)
         fila.update(est([_num(f["tiempo_s"]) for f in fs], "tiempo_s"))
         fila.update(est([_num(f["nodos"]) for f in fs], "nodos"))
+        fila.update(est([_num(f.get("tiempo_primera_solucion_s")) for f in fs], "t_primera_sol"))
+        for col in ("Z1", "Z2", "costo_compra", "costo_logistico", "distancia", "viajes", "tiendas_distintas",
+                    "visitas_totales", "recetas_activas"):
+            if any(f.get(col) not in (None, "") for f in fs):
+                fila.update(est([_num(f.get(col)) for f in fs], col))
         fila["violaciones_total"] = sum(int(float(f.get("violaciones") or 0)) for f in fs)
         fila["version_highs"] = fs[0]["version_highs"]
         out.append(fila)
@@ -204,13 +254,13 @@ def correr_experimento(instancias=("caso_real", "nivel1", "nivel2", "nivel3"), m
     if reanudar and os.path.exists(salida_corridas):
         with open(salida_corridas, newline="", encoding="utf-8") as fh:
             filas = list(csv.DictReader(fh))
-        hechas = {(f["instancia"], f["modelo"], int(f["semilla_solver"]), float(f["tiempo_limite"]),
-                   float(f["gap_relativo"])) for f in filas}
+        hechas = {(f["instancia"], f["modelo"], f.get("escenario", "") or "", int(f["semilla_solver"]),
+                   float(f["tiempo_limite"]), float(f["gap_relativo"])) for f in filas}
     tareas = [(i, m, semilla_inicial + r) for i in instancias for m in modelos if m in INSTANCIAS[i]["modelos"]
               for r in range(corridas)]
     for n, (i, m, s) in enumerate(tareas, start=1):
         tl = float(tiempo_limite if tiempo_limite is not None else INSTANCIAS[i]["tiempo_limite"])
-        if (i, m, s, tl, float(gap_relativo)) in hechas:
+        if (i, m, "", s, tl, float(gap_relativo)) in hechas:
             print(f"[{n}/{len(tareas)}] ya existe: {i} {m} semilla {s}", flush=True)
             continue
         print(f"[{n}/{len(tareas)}] {i} {m} semilla {s} (límite {tl:g} s)...", end=" ", flush=True)
@@ -227,7 +277,7 @@ def correr_experimento(instancias=("caso_real", "nivel1", "nivel2", "nivel3"), m
 
 def main():
     ap = argparse.ArgumentParser(description="Experimento con HiGHS (varias corridas por instancia)")
-    ap.add_argument("--instancias", nargs="+", default=list(INSTANCIAS), choices=list(INSTANCIAS))
+    ap.add_argument("--instancias", nargs="+", default=list(INSTANCIAS_TABLA), choices=list(INSTANCIAS))
     ap.add_argument("--modelos", nargs="+", default=["base", "extendido"], choices=["base", "extendido"])
     ap.add_argument("--corridas", type=int, default=5)
     ap.add_argument("--semilla-inicial", type=int, default=0)

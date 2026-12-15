@@ -46,6 +46,10 @@ class ResultadoHiGHS:
     semilla_solver: int
     version_highs: str
     ruta_log: str
+    tiempo_primera_solucion_s: float | None = None   # cuándo apareció la primera solución factible
+    objetivo_primera_solucion: float | None = None
+    n_soluciones_mejoradas: int = 0
+    soluciones: str = ""                              # "tiempo:objetivo:cota;..." de cada solución mejorada
 
     def como_dict(self):
         return asdict(self)
@@ -79,8 +83,19 @@ def resolver_highs(prob: pulp.LpProblem, tiempo_limite: float | None = None, sem
     elif os.path.exists(ruta_log):
         os.remove(ruta_log)   # HiGHS agrega al final del archivo; se empieza limpio
 
+    eventos = []
+
+    def _cb(tipo, mensaje, datos_salida, datos_entrada, usuario):
+        try:
+            eventos.append((float(datos_salida.running_time), float(datos_salida.objective_function_value),
+                            float(datos_salida.mip_dual_bound)))
+        except Exception:
+            pass
+
     solver = pulp.HiGHS(msg=True, timeLimit=tiempo_limite, gapRel=gap_relativo, threads=hilos,
                         random_seed=int(semilla), log_file=ruta_log, log_to_console=bool(mostrar),
+                        callbackTuple=(_cb, None),
+                        callbacksToActivate=[highspy.cb.HighsCallbackType.kCallbackMipImprovingSolution],
                         **opciones)
     t0 = time.perf_counter()
     try:
@@ -123,7 +138,15 @@ def resolver_highs(prob: pulp.LpProblem, tiempo_limite: float | None = None, sem
     if error is not None and hay_solucion:
         raise RuntimeError(f"HiGHS encontró solución pero PuLP no pudo leerla: {error!r}")
 
+    eventos.sort()
+    if hay_solucion and not eventos and obj is not None:
+        eventos = [(round(h.getRunTime(), 3), obj, cota if cota is not None else float("nan"))]
+
     return ResultadoHiGHS(estado=estado, objetivo=obj, cota=cota, gap=gap, gap_highs=gap_h,
+                          tiempo_primera_solucion_s=round(eventos[0][0], 3) if eventos else None,
+                          objetivo_primera_solucion=eventos[0][1] if eventos else None,
+                          n_soluciones_mejoradas=len(eventos),
+                          soluciones=";".join(f"{a:.2f}:{b:.6g}:{c:.6g}" for a, b, c in eventos),
                           nodos=int(info.mip_node_count) if info.mip_node_count >= 0 else None,
                           tiempo_s=round(h.getRunTime(), 3), tiempo_pared_s=round(t_pared, 3),
                           estado_highs=st_txt, semilla_solver=int(semilla), version_highs=version_highs(),

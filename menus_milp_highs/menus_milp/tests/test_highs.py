@@ -41,6 +41,8 @@ def test_solucion_por_tiempo_verificada():
     o = rep.objetivos
     assert 0.5 * o["Z1"] + 0.5 * inst.nuevo.c_km * o["Z2"] == pytest.approx(r.objetivo, rel=1e-6)
     assert r.cota <= r.objetivo + 1e-6
+    assert r.tiempo_primera_solucion_s is not None and r.tiempo_primera_solucion_s <= r.tiempo_s + 1e-6
+    assert r.n_soluciones_mejoradas >= 1
 
 
 def test_sin_solucion_no_se_reporta_como_optimo():
@@ -71,3 +73,25 @@ def test_experimento_varias_corridas_y_reanudar(tmp_path):
     filas2 = correr_experimento(["caso_real"], ["base"], corridas=3, salida_corridas=sal, salida_resumen=res,
                                 carpeta_logs=str(tmp_path / "logs"))
     assert len(filas2) == 3   # no repitió corridas
+
+
+def test_escenarios_de_sensibilidad():
+    from menus_milp.sensibilidad_highs import armar_escenarios
+    esc = armar_escenarios("nivel1", ["c_km", "kappa", "lam"], {"c_km": [8, 32], "kappa": [150], "lam": [0.25]})
+    nombres = [e[0] for e in esc]
+    assert nombres == ["original", "c_km=32", "kappa=150", "lam=0.25"]   # c_km=8 es el original
+    # El cambio sí llega al modelo: con kappa menor, menos unidades caben en el vehículo
+    p_orig, _, _ = construir("nivel1", "extendido")
+    p_chico, _, _ = construir("nivel1", "extendido", {"kappa": 150.0})
+    ub = lambda p: sum(v.upBound for v in p.variables() if v.name.startswith("X_"))
+    assert ub(p_chico) < ub(p_orig)
+    with pytest.raises(ValueError):
+        construir("nivel1", "base", {"kappa": 150.0})
+
+
+def test_instancias_intermedias_entre_nivel2_y_nivel3():
+    _, t2, _ = construir("nivel2", "extendido")
+    _, t3, _ = construir("nivel3", "extendido")
+    for nombre in ("inter_14d_50i", "inter_7d_100i"):
+        _, t, _ = construir(nombre, "extendido")
+        assert t2["variables"] < t["variables"] < t3["variables"]
