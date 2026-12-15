@@ -1,0 +1,67 @@
+Welcome to the CBC MILP Solver 
+Version: 2.10.3 
+Build Date: Dec 15 2019 
+
+command line - C:\Users\yazma\Documents\GitHub\Menu-planning-routing\.venv\Lib\site-packages\pulp\apis\../solverdir/cbc/win/i64/cbc.exe C:\Users\yazma\AppData\Local\Temp\fc633ec421bf44c29a58ee3bc026347f-pulp.mps -sec 5 -timeMode elapsed -solve -printingOptions all -solution C:\Users\yazma\AppData\Local\Temp\fc633ec421bf44c29a58ee3bc026347f-pulp.sol (default strategy 1)
+At line 2 NAME          MODEL
+At line 3 ROWS
+At line 5549 COLUMNS
+At line 26941 RHS
+At line 32486 BOUNDS
+At line 33806 ENDATA
+Problem MODEL has 5544 rows, 5088 columns and 18603 elements
+Coin0008I MODEL read with 0 errors
+seconds was changed from 1e+100 to 5
+Option for timeMode changed from cpu to elapsed
+Continuous objective value is 27573.2 - 0.09 seconds
+Cgl0003I 0 fixed, 19 tightened bounds, 835 strengthened rows, 0 substitutions
+Cgl0003I 0 fixed, 3 tightened bounds, 0 strengthened rows, 0 substitutions
+Cgl0004I processed model has 3767 rows, 3231 columns (1317 integer (1169 of which binary)) and 14159 elements
+Cbc0038I Initial state - 119 integers unsatisfied sum - 8.65925
+Cbc0038I Pass   1: (0.30 seconds) suminf.    9.12652 (44) obj. 35509.8 iterations 1152
+Cbc0038I Pass   2: (0.31 seconds) suminf.    8.56098 (42) obj. 35691.2 iterations 184
+Cbc0038I Solution found of 35691.2
+Cbc0038I Branch and bound needed to clear up 42 general integers
+Cbc0038I Full problem 3767 rows 3231 columns, reduced to 410 rows 546 columns
+Cbc0038I Mini branch and bound could not fix general integers
+Cbc0038I No solution found this major pass
+Cbc0038I Before mini branch and bound, 1172 integers at bound fixed and 1660 continuous
+Cbc0038I Full problem 3767 rows 3231 columns, reduced to 334 rows 219 columns
+Cbc0038I Mini branch and bound did not improve solution (0.91 seconds)
+Cbc0038I After 0.91 seconds - Feasibility pump exiting - took 0.68 seconds
+Cbc0031I 41 added rows had average density of 93.902439
+Cbc0013I At root node, 41 cuts changed objective from 27573.205 to 27719.716 in 10 passes
+Cbc0014I Cut generator 0 (Probing) - 38 row cuts average 38.6 elements, 0 column cuts (0 active)  in 0.085 seconds - new frequency is 1
+Cbc0014I Cut generator 1 (Gomory) - 120 row cuts average 138.5 elements, 0 column cuts (0 active)  in 0.044 seconds - new frequency is 1
+Cbc0014I Cut generator 2 (Knapsack) - 0 row cuts average 0.0 elements, 0 column cuts (0 active)  in 0.056 seconds - new frequency is -100
+Cbc0014I Cut generator 3 (Clique) - 0 row cuts average 0.0 elements, 0 column cuts (0 active)  in 0.001 seconds - new frequency is -100
+Cbc0014I Cut generator 4 (MixedIntegerRounding2) - 18 row cuts average 33.5 elements, 0 column cuts (0 active)  in 0.033 seconds - new frequency is -100
+Cbc0014I Cut generator 5 (FlowCover) - 0 row cuts average 0.0 elements, 0 column cuts (0 active)  in 0.019 seconds - new frequency is -100
+Cbc0014I Cut generator 6 (TwoMirCuts) - 236 row cuts average 99.6 elements, 0 column cuts (0 active)  in 0.065 seconds - new frequency is 1
+Cbc0010I After 0 nodes, 1 on tree, 1e+50 best solution, best possible 27719.716 (2.35 seconds)
+Cbc0020I Exiting on maximum time
+Cbc0005I Partial search - best objective 1e+50 (best possible 27719.716), took 810 iterations and 3 nodes (4.88 seconds)
+Cbc0032I Strong branching done 66 times (2167 iterations), fathomed 0 nodes and fixed 0 variables
+Cbc0035I Maximum depth 2, 0 variables fixed on reduced cost
+Cuts at root node changed objective from 27573.2 to 27719.7
+Probing was tried 16 times and created 123 cuts of which 0 were active after adding rounds of cuts (0.101 seconds)
+Gomory was tried 16 times and created 124 cuts of which 0 were active after adding rounds of cuts (0.057 seconds)
+Knapsack was tried 10 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.056 seconds)
+Clique was tried 10 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.001 seconds)
+MixedIntegerRounding2 was tried 10 times and created 18 cuts of which 0 were active after adding rounds of cuts (0.033 seconds)
+FlowCover was tried 10 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.019 seconds)
+TwoMirCuts was tried 16 times and created 255 cuts of which 0 were active after adding rounds of cuts (0.091 seconds)
+ZeroHalf was tried 1 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.005 seconds)
+
+Result - Stopped on time limit
+
+No feasible solution found
+Lower bound:                    27719.716
+Enumerated nodes:               3
+Total iterations:               810
+Time (CPU seconds):             4.89
+Time (Wallclock seconds):       4.89
+
+Option for printingOptions changed from normal to all
+Total time (CPU seconds):       4.97   (Wallclock seconds):       4.98
+

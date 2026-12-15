@@ -1,0 +1,41 @@
+Welcome to the CBC MILP Solver 
+Version: 2.10.3 
+Build Date: Dec 15 2019 
+
+command line - C:\Users\yazma\Documents\GitHub\Menu-planning-routing\.venv\Lib\site-packages\pulp\apis\../solverdir/cbc/win/i64/cbc.exe C:\Users\yazma\AppData\Local\Temp\eea59b35faff41b99899727df7d3dc87-pulp.mps -sec 120.0 -timeMode elapsed -solve -printingOptions all -solution C:\Users\yazma\AppData\Local\Temp\eea59b35faff41b99899727df7d3dc87-pulp.sol (default strategy 1)
+At line 2 NAME          MODEL
+At line 3 ROWS
+At line 202051 COLUMNS
+At line 869602 RHS
+At line 1071649 BOUNDS
+At line 1111550 ENDATA
+Problem MODEL has 202046 rows, 187050 columns and 581900 elements
+Coin0008I MODEL read with 0 errors
+seconds was changed from 1e+100 to 120
+Option for timeMode changed from cpu to elapsed
+Continuous objective value is 52438.4 - 147.67 seconds
+Cbc0020I Exiting on maximum time
+Cbc0005I Partial search - best objective 1e+50 (best possible 52438.417), took 0 iterations and 0 nodes (148.93 seconds)
+Cbc0035I Maximum depth 0, 0 variables fixed on reduced cost
+Cuts at root node changed objective from 52438.4 to 52438.4
+Probing was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Gomory was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Knapsack was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Clique was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+MixedIntegerRounding2 was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+FlowCover was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+TwoMirCuts was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+ZeroHalf was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+
+Result - Stopped on time limit
+
+No feasible solution found
+Lower bound:                    52438.417
+Enumerated nodes:               0
+Total iterations:               0
+Time (CPU seconds):             148.94
+Time (Wallclock seconds):       148.94
+
+Option for printingOptions changed from normal to all
+Total time (CPU seconds):       150.48   (Wallclock seconds):       150.49
+

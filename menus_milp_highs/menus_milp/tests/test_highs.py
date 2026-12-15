@@ -1,0 +1,73 @@
+"""Pruebas del módulo HiGHS. Correr con:  python -m pytest -q tests/test_highs.py"""
+import csv
+
+import pulp
+import pytest
+
+from menus_milp.experimento_highs import (INSTANCIAS, TAMANOS_ESPERADOS, construir, correr_experimento,
+                                          tamano_pulp)
+from menus_milp.highs import resolver_highs
+from menus_milp.instancias import generar_instancia
+from menus_milp.modelo_nuevo import construir_modelo_nuevo
+from menus_milp.notebook_original import construir_modelo, datos_originales, verificar
+from menus_milp.verificar import verificar_nuevo
+
+
+def test_infactible():
+    p = pulp.LpProblem("x", pulp.LpMinimize)
+    x = pulp.LpVariable("x", 0, 1, cat="Integer")
+    p += x
+    p += x >= 2
+    assert resolver_highs(p, 5).estado == "infactible"
+
+
+def test_caso_real_reproduce_notebook():
+    d = datos_originales()
+    m, v = construir_modelo(d)
+    r = resolver_highs(m, 60)
+    assert r.estado == "optimo"
+    assert r.objetivo == pytest.approx(19360.14, abs=0.01)
+    viol, costo = verificar(d, v)
+    assert viol == [] and costo == pytest.approx(r.objetivo, rel=1e-9)
+
+
+def test_solucion_por_tiempo_verificada():
+    inst = generar_instancia(0)
+    m = construir_modelo_nuevo(inst)
+    r = resolver_highs(m.prob, 15, semilla=1)
+    assert r.estado in ("optimo", "limite_tiempo_factible")
+    rep = verificar_nuevo(inst, m.solucion())
+    assert rep.ok, rep.resumen()
+    o = rep.objetivos
+    assert 0.5 * o["Z1"] + 0.5 * inst.nuevo.c_km * o["Z2"] == pytest.approx(r.objetivo, rel=1e-6)
+    assert r.cota <= r.objetivo + 1e-6
+
+
+def test_sin_solucion_no_se_reporta_como_optimo():
+    # PuLP diría "Optimal"; el estado debe venir de HiGHS
+    prob, _, _ = construir("nivel3", "extendido")
+    r = resolver_highs(prob, 5)
+    assert r.estado == "limite_tiempo_sin_solucion"
+    assert r.objetivo is None and r.gap is None
+
+
+def test_tamanos_coinciden_con_la_tabla():
+    for (inst, mod), esperado in TAMANOS_ESPERADOS.items():
+        if esperado is None:
+            continue
+        prob, tam, _ = construir(inst, mod)
+        assert (tam["variables"], tam["enteras"], tam["binarias"], tam["restricciones"]) == esperado, (inst, mod)
+
+
+def test_experimento_varias_corridas_y_reanudar(tmp_path):
+    sal, res = str(tmp_path / "c.csv"), str(tmp_path / "r.csv")
+    filas = correr_experimento(["caso_real"], ["base"], corridas=3, salida_corridas=sal, salida_resumen=res,
+                               carpeta_logs=str(tmp_path / "logs"))
+    assert [int(f["semilla_solver"]) for f in filas] == [0, 1, 2]
+    resumen = list(csv.DictReader(open(res, encoding="utf-8")))
+    assert len(resumen) == 1
+    assert int(resumen[0]["corridas"]) == 3 and int(resumen[0]["optimas"]) == 3
+    assert float(resumen[0]["objetivo_prom"]) == pytest.approx(19360.14, abs=0.01)
+    filas2 = correr_experimento(["caso_real"], ["base"], corridas=3, salida_corridas=sal, salida_resumen=res,
+                                carpeta_logs=str(tmp_path / "logs"))
+    assert len(filas2) == 3   # no repitió corridas

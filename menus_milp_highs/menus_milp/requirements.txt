@@ -1,0 +1,7 @@
+# Versiones fijas: PuLP 4.x cambia la API (prob.add_variable, CBC ya no incluido) y rompe este código.
+pulp==3.3.2
+highspy==1.16.1
+# Opcional: CBC más reciente (cbcbox), se usa con binario="sistema"
+#   pip install "pulp[cbc]==3.3.2"
+pytest>=8
+

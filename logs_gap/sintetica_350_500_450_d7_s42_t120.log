@@ -1,0 +1,48 @@
+Welcome to the CBC MILP Solver 
+Version: 2.10.3 
+Build Date: Dec 15 2019 
+
+command line - C:\Users\yazma\Documents\GitHub\Menu-planning-routing\.venv\Lib\site-packages\pulp\apis\../solverdir/cbc/win/i64/cbc.exe C:\Users\yazma\AppData\Local\Temp\a441e39cec7b4077afed977e2f1fb2ad-pulp.mps -sec 120.0 -timeMode elapsed -solve -printingOptions all -solution C:\Users\yazma\AppData\Local\Temp\a441e39cec7b4077afed977e2f1fb2ad-pulp.sol (default strategy 1)
+At line 2 NAME          MODEL
+At line 3 ROWS
+At line 86124 COLUMNS
+At line 371773 RHS
+At line 457893 BOUNDS
+At line 474694 ENDATA
+Problem MODEL has 86119 rows, 80350 columns and 249498 elements
+Coin0008I MODEL read with 0 errors
+seconds was changed from 1e+100 to 120
+Option for timeMode changed from cpu to elapsed
+Continuous objective value is 26834.2 - 6.45 seconds
+Cgl0002I 8400 variables fixed
+Cgl0004I processed model has 33689 rows, 32595 columns (8263 integer (8263 of which binary)) and 126803 elements
+Cbc0038I Initial state - 0 integers unsatisfied sum - 1.41985e-13
+Cbc0038I Solution found of 26834.2
+Cbc0038I Relaxing continuous gives 26834.2
+Cbc0038I Before mini branch and bound, 8263 integers at bound fixed and 24230 continuous
+Cbc0038I Mini branch and bound did not improve solution (9.72 seconds)
+Cbc0038I After 9.74 seconds - Feasibility pump exiting with objective of 26834.2 - took 0.15 seconds
+Cbc0012I Integer solution of 26834.211 found by feasibility pump after 0 iterations and 0 nodes (10.37 seconds)
+Cbc0001I Search completed - best objective 26834.21129847482, took 0 iterations and 0 nodes (10.43 seconds)
+Cbc0035I Maximum depth 0, 0 variables fixed on reduced cost
+Cuts at root node changed objective from 26834.2 to 26834.2
+Probing was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Gomory was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Knapsack was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+Clique was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+MixedIntegerRounding2 was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+FlowCover was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+TwoMirCuts was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+ZeroHalf was tried 0 times and created 0 cuts of which 0 were active after adding rounds of cuts (0.000 seconds)
+
+Result - Optimal solution found
+
+Objective value:                26834.21129847
+Enumerated nodes:               0
+Total iterations:               0
+Time (CPU seconds):             33.90
+Time (Wallclock seconds):       33.90
+
+Option for printingOptions changed from normal to all
+Total time (CPU seconds):       34.54   (Wallclock seconds):       34.54
+
