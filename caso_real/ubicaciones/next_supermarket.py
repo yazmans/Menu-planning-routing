@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Step 2: find the supermarkets nearest to the current location.
 
-Pipeline (nothing is saved to disk, each stage feeds the next):
-    get_origin -> find_supermarkets -> nearest -> show
+Pipeline (each stage feeds the next):
+    get_origin -> find_supermarkets_cached -> nearest -> show
+
+Only the supermarkets are saved (supermarkets_cache.json): if the location is
+the same, they are read from there instead of searched again.
 
 Part 2/3: find_supermarkets (OpenStreetMap, via Nominatim).
 """
@@ -12,12 +15,14 @@ import json
 import math
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 from ubicacion_actual import Location, get_ip_location
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-HEADERS = {"User-Agent": "menu-planning-routing/0.1"}  
+HEADERS = {"User-Agent": "menu-planning-routing/0.1"}
+CACHE_PATH = Path(__file__).with_name("supermarkets_cache.json")
 
 
 @dataclass
@@ -73,9 +78,29 @@ def find_supermarkets(origin: Location, radius_m: int = 2000) -> list[Supermarke
     return supermarkets
 
 
+def cache_key(origin: Location, radius_m: int) -> str:
+    return f"{origin.lat:.3f},{origin.lon:.3f},{radius_m}"
+
+
+def find_supermarkets_cached(origin: Location, radius_m: int = 2000,
+                             path: Path = CACHE_PATH) -> list[Supermarket]:
+    """find_supermarkets, but reuses the saved result for the same location."""
+    cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    key = cache_key(origin, radius_m)
+    if key in cache:
+        print(f"[cache] usando {path.name} ({key})")
+        return [Supermarket(**s) for s in cache[key]]
+
+    supermarkets = find_supermarkets(origin, radius_m)
+    cache[key] = [asdict(s) for s in supermarkets]
+    path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[cache] guardado en {path.name} ({key})")
+    return supermarkets
+
+
 def pipeline() -> tuple[Location, list[Supermarket]]:
     origin = get_origin()
-    supermarkets = find_supermarkets(origin)
+    supermarkets = find_supermarkets_cached(origin)
     # Part 3/3 will add: show(nearest(origin, supermarkets, n))
     return origin, supermarkets
 
