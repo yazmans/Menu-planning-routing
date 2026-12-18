@@ -1,0 +1,6 @@
+id,nombre,tipo,lat,lon,direccion
+0,casa,casa,,,"(escuela / cocina: llenar lat y lon)"
+1,tienda_1,tienda,,,
+2,tienda_2,tienda,,,
+3,tienda_3,tienda,,,
+4,tienda_4,tienda,,,
