@@ -50,7 +50,7 @@ def get_origin() -> Location:
     return get_ip_location()
 
 
-def find_supermarkets(origin: Location, radius_m: int = 2000) -> list[Supermarket]:
+def find_supermarkets(origin: Location, radius_m: int = 10) -> list[Supermarket]:
     """Supermarkets in a box of +-radius_m around the origin (max 50 results)."""
     dlat = radius_m / 111_320                               
     dlon = dlat / max(math.cos(math.radians(origin.lat)), 1e-6)
