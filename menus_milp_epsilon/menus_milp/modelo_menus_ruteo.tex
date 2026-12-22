@@ -1,0 +1,208 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\newcommand{\Prot}{\mathrm{Prot}}
+\newcommand{\Comp}{\mathrm{Comp}}
+\newcommand{\Amb}{\mathrm{Amb}}
+\newcommand{\Refr}{\mathrm{Ref}}
+\newcommand{\Tot}{\mathrm{Total}}
+\newcommand{\Ini}{\mathrm{Ini}}
+\newcommand{\Kl}{|K|}
+\newcommand{\Sn}{|\mathcal{S}|}
+
+\title{Modelo MILP integrado de planeación de menús, inventario perecedero\\ y ruteo de compras a supermercados}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Conjuntos}
+\begin{longtable}{>{$}l<{$} p{0.82\textwidth}}
+I & Ingredientes, $i \in I$. \\
+P \subseteq I & Ingredientes que son proteínas. \\
+J & Métodos de almacenamiento: $1$ = ambiente, $2$ = refrigerado, $3$ = congelado; $j \in J$. \\
+K & Días del horizonte de planeación, $k \in K = \{1,\dots,|K|\}$. \\
+C & Tiempos de comida (desayuno, comida, cena), $c \in C$. \\
+L & Tamaños de porción (pequeña, mediana, grande), $l \in L$. \\
+U & Recetas disponibles, $u \in U$. \\
+U_c \subseteq U & Recetas permitidas en el tiempo de comida $c$. \\
+\mathcal{M} & Productos que se pueden comprar, $m \in \mathcal{M}$. \\
+\Omega & Nodos de la red de compras, $\Omega = \{0\} \cup \mathcal{S}$, donde el nodo $0$ es la casa (comedor). \\
+\mathcal{S} & Tiendas (supermercados), $\mathcal{S} = \Omega \setminus \{0\}$, $s \in \mathcal{S}$. \\
+\end{longtable}
+
+\section{Parámetros}
+\begin{longtable}{>{$}l<{$} p{0.80\textwidth}}
+p_{ms} & Precio de una unidad del producto $m$ en la tienda $s$. \\
+\sigma_{ms} \in \{0,1\} & $1$ si el producto $m$ está disponible en la tienda $s$. \\
+G_{im} & Gramos del ingrediente $i$ que aporta una unidad de compra del producto $m$. \\
+R_i & Gramos del ingrediente $i$ existentes en bodega al inicio del horizonte. \\
+V_i & Factor de conversión de gramos a litros del ingrediente $i$ [L/g]. \\
+A_j & Capacidad del almacenamiento $j$ [L]. \\
+H_{ij} & Vida útil, en días, del ingrediente $i$ en el almacenamiento $j$. \\
+D_l & Proporción de la población a la que le corresponde la porción $l$, $\sum_{l} D_l = 1$. \\
+G_l^{\Prot} & Gramos de proteína que contiene la porción $l$. \\
+G_l^{\Comp} & Gramos de complemento que contiene la porción $l$. \\
+\delta_l^{\Prot} & Variación permitida (fracción) de proteína para la porción $l$. \\
+\delta_l^{\Comp} & Variación permitida (fracción) de complemento para la porción $l$. \\
+\mathrm{Req}_c & Factor de la cantidad requerida en el tiempo de comida $c$ respecto a una porción completa (p.\,ej.\ $0.5,\ 1,\ 0.5$). \\
+N & Número de personas a alimentar por día. \\
+\alpha & Porcentaje mínimo de reserva de emergencia. \\
+E_{iu} & Proporción del ingrediente $i$ en la receta $u$ (g de $i$ por g de receta), $\sum_i E_{iu} = 1$. \\
+d_{ss'} & Distancia entre los nodos $s$ y $s'$, $s,s' \in \Omega$. \\
+F & Penalización fija por realizar un viaje de compras (en unidades equivalentes de distancia). \\
+\beta & Penalización por cada receta activada (costo operativo de preparar una receta adicional, en pesos). \\
+\kappa & Capacidad del vehículo [L]. \\
+M & Constante suficientemente grande. \\
+\end{longtable}
+
+\noindent Para simplificar la notación se definen las cotas de demanda por tiempo de comida $c$:
+\begin{align*}
+\underline{D}_c^{\Prot} &= \mathrm{Req}_c\, N \sum_{l\in L} D_l\,(1-\delta_l^{\Prot})\,G_l^{\Prot}, &
+\overline{D}_c^{\Prot} &= \mathrm{Req}_c\, N \sum_{l\in L} D_l\,(1+\delta_l^{\Prot})\,G_l^{\Prot}, \\
+\underline{D}_c^{\Comp} &= \mathrm{Req}_c\, N \sum_{l\in L} D_l\,(1-\delta_l^{\Comp})\,G_l^{\Comp}, &
+\overline{D}_c^{\Comp} &= \mathrm{Req}_c\, N \sum_{l\in L} D_l\,(1+\delta_l^{\Comp})\,G_l^{\Comp},
+\end{align*}
+y el volumen de una unidad del producto $m$: $\nu_m = \sum_{i\in I} G_{im}\,V_i$ [L].
+
+\section{Variables de decisión}
+\begin{longtable}{>{$}l<{$} p{0.78\textwidth}}
+X_{msk} \in \mathbb{Z}_{\ge 0} & Unidades del producto $m$ compradas en la tienda $s$ el día $k$. \\
+Y_{ukc} \ge 0 & Gramos de la receta $u$ a preparar el día $k$ en la comida $c$. \\
+Q_{ijk} \ge 0 & Gramos del ingrediente $i$ que entran al almacenamiento $j$ el día $k$. \\
+S_{ij}^{\Ini} \ge 0 & Inventario inicial del ingrediente $i$ en el almacenamiento $j$ [g]. \\
+S_{ijk} \ge 0 & Inventario del ingrediente $i$ en el almacenamiento $j$ al final del día $k$ [g]. \\
+T_{ik} \ge 0 & Gramos del ingrediente $i$ descongelados el día $k$. \\
+C_{ik}^{\Amb},\ C_{ik}^{\Refr} \ge 0 & Gramos del ingrediente $i$ consumidos el día $k$ desde ambiente y refrigerador. \\
+C_{ik}^{\Tot} \ge 0 & Total de gramos del ingrediente $i$ consumidos el día $k$. \\
+B_{ukc} \in \{0,1\} & $1$ si la receta $u$ se sirve el día $k$ en la comida $c$. \\
+B_{ikc}^{\Prot} \in \{0,1\} & $1$ si la proteína $i \in P$ se sirve el día $k$ en la comida $c$. \\
+\theta_k \in \{0,1\} & $1$ si el día $k$ se realiza un viaje de compras. \\
+\gamma_{sk} \in \{0,1\} & $1$ si la tienda $s$ se visita el día $k$. \\
+w_{ss'k} \in \{0,1\} & $1$ si se recorre el arco $(s,s')$, $s \neq s'$, el día $k$. \\
+\pi_{sk} \ge 0 & Posición de la tienda $s$ en el recorrido del día $k$. \\
+\end{longtable}
+
+\section{Funciones objetivo}
+\begin{align}
+\min\ Z_1 &= \sum_{m\in\mathcal{M}} \sum_{s\in\mathcal{S}} \sum_{k\in K} p_{ms}\, X_{msk} \;+\; \beta \sum_{u\in U} \sum_{k\in K} \sum_{c\in C} B_{ukc} \label{eq:z1}\\
+\min\ Z_2 &= \sum_{k\in K} \sum_{s\in\Omega} \sum_{\substack{s'\in\Omega\\ s'\neq s}} d_{ss'}\, w_{ss'k} \;+\; F \sum_{k\in K} \theta_k \label{eq:z2}
+\end{align}
+$Z_1$ minimiza el costo de compra más una penalización $\beta$ por cada receta activada; sin ella, el modelo podría repartir la demanda entre muchas recetas en cantidades pequeñas para ajustarse exactamente a los mínimos, lo cual no es práctico en cocina. Como \eqref{eq:act} sólo obliga a $B_{ukc}=1$ cuando $Y_{ukc}>0$, la penalización además evita que queden recetas activadas sin prepararse. $Z_2$ minimiza el costo logístico: la distancia recorrida más una penalización fija $F$ por cada viaje, lo que refleja que hacer varios viajes cuesta más que sólo la distancia (tiempo de personal, traslado, carga y descarga). El problema biobjetivo puede resolverse por el método $\varepsilon$-restricción ($\min Z_1$ sujeto a $Z_2 \le \varepsilon$) o con una suma ponderada $\lambda Z_1 + (1-\lambda)\,c^{\mathrm{km}} Z_2$, donde $c^{\mathrm{km}}$ convierte distancia a pesos.
+
+\section{Restricciones}
+
+\subsection*{Inventario inicial}
+\begin{align}
+\sum_{j\in J} S_{ij}^{\Ini} &= R_i && \forall i\in I \label{eq:ini}\\
+S_{ij0} &= S_{ij}^{\Ini}, \quad T_{i0} = 0 && \forall i\in I,\ j\in J \label{eq:ini0}
+\end{align}
+
+\subsection*{Balance de inventario}
+\begin{align}
+S_{i3k} &= S_{i3,k-1} + Q_{i3k} - T_{ik} && \forall i\in I,\ k\in K \label{eq:bal3}\\
+S_{i2k} &= S_{i2,k-1} + Q_{i2k} + T_{i,k-1} - C_{ik}^{\Refr} && \forall i\in I,\ k\in K \label{eq:bal2}\\
+S_{i1k} &= S_{i1,k-1} + Q_{i1k} - C_{ik}^{\Amb} && \forall i\in I,\ k\in K \label{eq:bal1}\\
+C_{ik}^{\Tot} &= C_{ik}^{\Amb} + C_{ik}^{\Refr} && \forall i\in I,\ k\in K \label{eq:ctot}
+\end{align}
+
+\subsection*{Capacidad volumétrica}
+\begin{equation}
+\sum_{i\in I} V_i\, S_{ijk} \le A_j \qquad \forall j\in J,\ k\in K \label{eq:cap}
+\end{equation}
+
+\subsection*{Caducidad}
+Se define la cantidad del ingrediente $i$ que entra al almacenamiento $j$ el día $t$:
+\[
+e_{ijt} = Q_{ijt} + \mathbf{1}[j=2]\, T_{i,t-1} + \mathbf{1}[t=1]\, S_{ij}^{\Ini}.
+\]
+Lo que entra el día $t$ puede usarse hasta el día $t+H_{ij}-1$. Para que el inventario al final del día $k$ pueda usarse el día $k+1$ se requiere $t \ge k-H_{ij}+2$, por lo que
+\begin{equation}
+S_{ijk} \le \sum_{t=\max(1,\,k-H_{ij}+2)}^{k} e_{ijt} \qquad \forall i\in I,\ j\in J,\ k\in K \label{eq:cad}
+\end{equation}
+
+\subsection*{Compras y su vínculo con el almacenamiento}
+\begin{align}
+\sum_{j\in J} Q_{ijk} &= \sum_{m\in\mathcal{M}} G_{im} \sum_{s\in\mathcal{S}} X_{msk} && \forall i\in I,\ k\in K \label{eq:q}\\
+X_{msk} &\le M\,\sigma_{ms}\,\gamma_{sk} && \forall m\in\mathcal{M},\ s\in\mathcal{S},\ k\in K \label{eq:xvis}\\
+\gamma_{sk} &\le \theta_k && \forall s\in\mathcal{S},\ k\in K \label{eq:visviaje}\\
+\sum_{m\in\mathcal{M}} \sum_{s\in\mathcal{S}} \nu_m\, X_{msk} &\le \kappa\,\theta_k && \forall k\in K \label{eq:veh}
+\end{align}
+
+\subsection*{Recetas y consumo}
+\begin{align}
+Y_{ukc} &\le M\, B_{ukc} && \forall u\in U,\ k\in K,\ c\in C \label{eq:act}\\
+B_{ukc} &= 0 && \forall c\in C,\ u\in U\setminus U_c,\ k\in K \label{eq:uc}\\
+B_{ukc} + B_{u,k+1,c} &\le 1 && \forall u\in U,\ c\in C,\ k<|K| \label{eq:repu}\\
+\sum_{c\in C} B_{ukc} &\le 1 && \forall u\in U,\ k\in K \label{eq:dia}\\
+\sum_{u\in U} E_{iu}\, Y_{ukc} &\le M\, B_{ikc}^{\Prot} && \forall i\in P,\ k\in K,\ c\in C \label{eq:actp}\\
+B_{ikc}^{\Prot} + B_{i,k+1,c}^{\Prot} &\le 1 && \forall i\in P,\ c\in C,\ k<|K| \label{eq:repp}\\
+C_{ik}^{\Tot} &= \sum_{c\in C} \sum_{u\in U} E_{iu}\, Y_{ukc} && \forall i\in I,\ k\in K \label{eq:cons}
+\end{align}
+
+\subsection*{Cumplimiento de demanda con variación por porción}
+\begin{align}
+\underline{D}_c^{\Prot} \le \sum_{u\in U_c} \sum_{i\in P} E_{iu}\, Y_{ukc} &\le \overline{D}_c^{\Prot} && \forall k\in K,\ c\in C \label{eq:demp}\\
+\underline{D}_c^{\Comp} \le \sum_{u\in U_c} \sum_{i\in I\setminus P} E_{iu}\, Y_{ukc} &\le \overline{D}_c^{\Comp} && \forall k\in K,\ c\in C \label{eq:demc}
+\end{align}
+
+\subsection*{Inventario de emergencia}
+\begin{align}
+\alpha N \sum_{l\in L} D_l\, G_l^{\Prot} \le \sum_{i\in P} \sum_{j\in J} S_{ij\Kl} &\le \alpha N \sum_{l\in L} D_l\,(1+\delta_l^{\Prot})\, G_l^{\Prot} \label{eq:emp}\\
+\alpha N \sum_{l\in L} D_l\, G_l^{\Comp} \le \sum_{i\in I\setminus P} \sum_{j\in J} S_{ij\Kl} &\le \alpha N \sum_{l\in L} D_l\,(1+\delta_l^{\Comp})\, G_l^{\Comp} \label{eq:emc}
+\end{align}
+
+\subsection*{Ruteo diario}
+\begin{align}
+\sum_{\substack{s'\in\Omega\\ s'\neq s}} w_{ss'k} &= \gamma_{sk} && \forall s\in\mathcal{S},\ k\in K \label{eq:sal}\\
+\sum_{\substack{s'\in\Omega\\ s'\neq s}} w_{s'sk} &= \gamma_{sk} && \forall s\in\mathcal{S},\ k\in K \label{eq:ent}\\
+\sum_{s\in\mathcal{S}} w_{0sk} = \theta_k, \qquad \sum_{s\in\mathcal{S}} w_{s0k} &= \theta_k && \forall k\in K \label{eq:casa}
+\end{align}
+
+\subsection*{Eliminación de subtours (Miller--Tucker--Zemlin)}
+\begin{align}
+\pi_{sk} - \pi_{s'k} + \Sn\, w_{ss'k} &\le \Sn - 1 && \forall s,s'\in\mathcal{S},\ s\neq s',\ k\in K \label{eq:mtz}\\
+\gamma_{sk} \le \pi_{sk} &\le \Sn\,\gamma_{sk} && \forall s\in\mathcal{S},\ k\in K \label{eq:mtzb}
+\end{align}
+Si $w_{ss'k}=1$, \eqref{eq:mtz} obliga a $\pi_{s'k} \ge \pi_{sk}+1$, por lo que las posiciones crecen estrictamente a lo largo del recorrido. Un ciclo que no pase por la casa tendría que regresar a una posición menor, lo cual es infactible. La casa no tiene variable $\pi$, así que el único ciclo permitido sale y regresa al nodo $0$. Con \eqref{eq:mtzb} las tiendas no visitadas quedan en $\pi_{sk}=0$ y \eqref{eq:mtz} se vuelve redundante para ellas.
+
+Como alternativa, si $\Sn$ es pequeño pueden usarse las restricciones de Dantzig--Fulkerson--Johnson, que dan una relajación más fuerte pero son exponenciales en número (se agregan de forma perezosa):
+\[
+\sum_{s\in R}\sum_{\substack{s'\in R\\ s'\neq s}} w_{ss'k} \le \sum_{s\in R} \gamma_{sk} - \gamma_{hk} \qquad \forall R\subseteq\mathcal{S},\ |R|\ge 2,\ h\in R,\ k\in K.
+\]
+
+\subsection*{Cierre de fugas de inventario}
+\begin{align}
+T_{i\Kl} &= 0 && \forall i\in I \label{eq:tult}\\
+Q_{ijk} = 0, \quad S_{ij}^{\Ini} &= 0 && \forall i\in I,\ j\in J,\ k\in K : H_{ij} = 0 \label{eq:h0}
+\end{align}
+Sin \eqref{eq:tult}, lo descongelado el último día sale del congelador pero no entra a ningún almacén (en \eqref{eq:bal2} sólo aparece $T_{i,k-1}$ para $k \le |K|$), por lo que desaparece sin consumirse y el modelo lo usa como desecho gratuito, por ejemplo para ajustarse al tope de la reserva de emergencia. La restricción \eqref{eq:h0} impide que un ingrediente entre a un almacén donde no puede guardarse; sin ella, un producto no congelable podría pasar por el congelador y descongelarse el mismo día para llegar al refrigerador.
+
+\subsection*{Naturaleza de las variables}
+\begin{align}
+& X_{msk} \in \mathbb{Z}_{\ge 0}; \quad Y_{ukc},\, Q_{ijk},\, S_{ij}^{\Ini},\, S_{ijk},\, T_{ik},\, C_{ik}^{\Amb},\, C_{ik}^{\Refr},\, C_{ik}^{\Tot},\, \pi_{sk} \ge 0; \nonumber\\
+& B_{ukc},\, B_{ikc}^{\Prot},\, \theta_k,\, \gamma_{sk},\, w_{ss'k} \in \{0,1\}. \label{eq:dom}
+\end{align}
+
+\section{Descripción de las restricciones}
+\begin{itemize}[leftmargin=*]
+\item \eqref{eq:ini}--\eqref{eq:ini0}: reparten el inventario existente entre los métodos de almacenamiento y fijan las condiciones iniciales.
+\item \eqref{eq:bal3}--\eqref{eq:ctot}: balance diario por método. Lo descongelado el día $k-1$ entra al refrigerador el día $k$; el consumo sale de ambiente y refrigerador.
+\item \eqref{eq:cap}: capacidad volumétrica de cada almacenamiento.
+\item \eqref{eq:cad}: el inventario al final de cada día sólo puede provenir de entradas que aún no caducan.
+\item \eqref{eq:q}--\eqref{eq:veh}: lo comprado entra al almacenamiento; sólo se compra en tiendas visitadas que tengan el producto; sólo se visitan tiendas en días con viaje; y lo comprado en un viaje cabe en el vehículo.
+\item \eqref{eq:act}--\eqref{eq:cons}: activación de recetas, recetas permitidas por comida, no repetición de recetas ni de proteínas en la misma comida en días consecutivos, no repetición de una receta en el mismo día, y consumo de ingredientes a partir de las recetas preparadas.
+\item \eqref{eq:demp}--\eqref{eq:demc}: los gramos de proteína y complemento servidos deben estar dentro del rango permitido, con variación diferente por tamaño de porción.
+\item \eqref{eq:emp}--\eqref{eq:emc}: reserva de emergencia al final del horizonte, de al menos $\alpha$ de una comida y con un tope para evitar sobreinventario.
+\item \eqref{eq:sal}--\eqref{eq:mtzb}: cada tienda visitada tiene un arco de entrada y uno de salida; si hay viaje, sale y regresa a la casa; y no se forman subtours.
+\item \eqref{eq:tult}--\eqref{eq:h0}: evitan que el inventario salga del sistema sin consumirse y que un ingrediente se guarde donde no puede conservarse.
+\end{itemize}
+
+\end{document}

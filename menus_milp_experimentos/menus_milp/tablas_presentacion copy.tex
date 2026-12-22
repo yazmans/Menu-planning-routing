@@ -1,0 +1,45 @@
+% Requiere \usepackage{booktabs}
+
+% Resultados con HiGHS (varias instancias por nivel)
+\begin{tabular}{lrrlrrrrrrrrrr}
+\toprule
+Instancia & Días & Ingred. & Modelo & Variables & Enteras & Binarias & Restr. & Límite (s) & Con sol. & Óptimas & GAP (\%) & Tiempo (s) & 1.ª sol. (s) \\
+\midrule
+Caso real & 7 & 16 & Base & 1,468 & 0 & 294 & 1,659 & 900 & 1/1 & 1/1 & 0.00 & 0.2 & – \\
+Sintética 1 & 7 & 30 & Base & 3,288 & 0 & 819 & 3,623 & 900 & 3/3 & 2/3 & 0.05 $\pm$ 0.09 & 383.2 $\pm$ 451.6 & 0.2 $\pm$ 0.0 \\
+Sintética 1 & 7 & 30 & Extendido & 5,060 & 1,267 & 973 & 5,556 & 900 & 3/3 & 0/3 & 2.65 $\pm$ 0.36 & 901.0 $\pm$ 0.5 & 40.8 $\pm$ 27.6 \\
+Sintética 2 & 7 & 50 & Base & 5,018 & 0 & 1,134 & 5,454 & 900 & 3/3 & 3/3 & 0.00 $\pm$ 0.00 & 302.4 $\pm$ 240.4 & 0.2 $\pm$ 0.0 \\
+Sintética 2 & 7 & 50 & Extendido & 7,850 & 2,086 & 1,295 & 8,518 & 900 & 3/3 & 0/3 & 4.98 $\pm$ 3.12 & 1,035.8 $\pm$ 234.9 & 301.2 $\pm$ 176.5 \\
+Sintética 3 & 14 & 100 & Base & 21,619 & 0 & 5,609 & 24,347 & 3,600 & 3/3 & 0/3 & 3.03 $\pm$ 0.88 & 3,602.4 $\pm$ 1.0 & 5.4 $\pm$ 1.0 \\
+Sintética 3 & 14 & 100 & Extendido & 36,583 & 8,493 & 7,681 & 39,932 & 3,600 & 0/3 & 0/3 & – & 3,600.8 $\pm$ 0.5 & – \\
+\bottomrule
+\end{tabular}
+% Promedio ± desviación estándar entre instancias (semillas del generador). El GAP promedia sólo las corridas con solución; 'Con sol.' indica cuántas la encontraron. Variables, enteras, binarias y restricciones son promedios entre instancias.
+
+% Sensibilidad del modelo extendido
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Escenario & Con sol. & GAP (\%) & Compra (\$) & Logístico (\$) & km & Viajes & Tiendas & Recetas \\
+\midrule
+original & 3/3 & 2.94 $\pm$ 0.68 & 12,498 $\pm$ 282 & 477 $\pm$ 111 & 39.7 $\pm$ 13.9 & 2.0 $\pm$ 0.0 & 2.3 $\pm$ 1.5 & 47.3 $\pm$ 1.5 \\
+F=0 & 3/3 & 2.28 $\pm$ 0.51 & 12,486 $\pm$ 291 & 325 $\pm$ 126 & 40.6 $\pm$ 15.7 & 2.0 $\pm$ 0.0 & 2.0 $\pm$ 1.0 & 44.0 $\pm$ 0.0 \\
+F=50 & 3/3 & 3.02 $\pm$ 1.91 & 12,538 $\pm$ 232 & 1,151 $\pm$ 116 & 43.9 $\pm$ 14.5 & 2.0 $\pm$ 0.0 & 2.3 $\pm$ 1.5 & 45.3 $\pm$ 0.6 \\
+F=100 & 3/3 & 2.77 $\pm$ 0.88 & 12,450 $\pm$ 315 & 1,973 $\pm$ 128 & 46.6 $\pm$ 15.9 & 2.0 $\pm$ 0.0 & 2.3 $\pm$ 1.5 & 46.7 $\pm$ 2.5 \\
+kappa=150 & 3/3 & 3.45 $\pm$ 2.05 & 12,538 $\pm$ 211 & 766 $\pm$ 162 & 59.1 $\pm$ 14.5 & 3.7 $\pm$ 0.6 & 2.0 $\pm$ 1.0 & 45.7 $\pm$ 2.1 \\
+kappa=500 & 3/3 & 1.26 $\pm$ 0.32 & 12,396 $\pm$ 314 & 283 $\pm$ 80 & 25.4 $\pm$ 10.0 & 1.0 $\pm$ 0.0 & 2.3 $\pm$ 1.5 & 44.7 $\pm$ 1.2 \\
+\bottomrule
+\end{tabular}
+% Promedio ± desviación estándar entre instancias. Un parámetro a la vez; los demás en su valor original.
+
+% Frente de Pareto — Sintética 1, instancia 0
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Punto & Z1 (\$) & Z2 (km eq.) & Compra (\$) & km & Viajes & Tiendas & f1 & f2 & GAP (\%) \\
+\midrule
+w = 0.2 & 16,737.83 & 41.04 & 15,417.83 & 21.0 & 2 & 1 & 1.000 & 0.000 & 0.17 \\
+w = 0.6 & 14,634.34 & 44.65 & 13,344.34 & 24.6 & 2 & 2 & 0.230 & 0.500 & 0.77 \\
+w = 0.9 & 14,005.55 & 48.26 & 12,715.55 & 28.3 & 2 & 1 & 0.000 & 1.000 & 0.68 \\
+\bottomrule
+\end{tabular}
+% Sólo puntos no dominados. Con tiempo límite es el frente mejor conocido; f1 y f2 normalizados con el mejor ideal y el nadir de los puntos no dominados.
+
