@@ -66,12 +66,16 @@ def normalize(text: str) -> str:
 
 
 def is_ingredient(name: str, ingredient: str) -> bool:
+    """The first word of `ingredient` within the first words of the name, the rest of
+    its words anywhere ('calabaza italiana'), and no banned word."""
     words = re.findall(r"[a-z]+", normalize(name))
-    ing = normalize(ingredient)
-    forms = {ing, ing + "s", ing + "es"}
-    if not forms & set(words[:FIRST_WORDS]):
+    parts = normalize(ingredient).split()
+    forms = [{w, w + "s", w + "es"} for w in parts]
+    if not forms[0] & set(words[:FIRST_WORDS]):
         return False
-    return not (BANNED - forms) & set(words)
+    if any(not f & set(words) for f in forms[1:]):
+        return False
+    return not (BANNED - set().union(*forms)) & set(words)
 
 
 def grams_and_price(row: dict, ingredient: str) -> tuple[float, float] | None:

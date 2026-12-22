@@ -39,5 +39,5 @@ Idea: se conservan las recetas de la instancia (generada con `generar_instancia`
 - Guardar con `a_json()`, correr `construir_modelo_nuevo` + `resolver` y revisar con `verificar_nuevo`.
 - Revisar a mano 2 o 3 precios y una ruta.
 
-## Archivos nuevos (en `caso_real/instancia/`)
-- `tiendas_reales.py` (paso 2), `limpiar_productos.py` (pasos 4 y 5), `construir_instancia.py` (pasos 1, 3, 6 y 7).
+## Archivos (en `caso_real/instancia/`)
+- `construir_instancia.py` (pasos 1, 6 y 7), `tiendas_reales.py` (paso 2), `precios_sucursal.py` (paso 3), `limpiar_productos.py` (paso 4), `matrices_modelo.py` (paso 5).
