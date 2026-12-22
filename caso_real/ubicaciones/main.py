@@ -16,6 +16,10 @@ def main():
     ingredient = sys.argv[1] if len(sys.argv) > 1 else "leche"
     print(f"\nBuscando '{ingredient}' en los supermercados...")
     result = search_ingredient(ingredient, load_apis())
+    skipped = [r["supermercado"] for r in result["resultados"] if r["status"] != "ok"]
+    result["resultados"] = [r for r in result["resultados"] if r["status"] == "ok"]
+    if skipped:
+        print(f"Omitidas (bloqueadas o con error): {', '.join(skipped)}")
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

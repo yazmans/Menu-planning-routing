@@ -8,15 +8,5 @@
     "supermercado": "Soriana",
     "api": "https://www.soriana.com/buscar?q={ingrediente}",
     "typeResponse": "html"
-  },
-  {
-    "supermercado": "Walmart",
-    "api": "https://super.walmart.com.mx/search?q={ingrediente}",
-    "typeResponse": "html"
-  },
-  {
-    "supermercado": "Bodega Aurrera",
-    "api": "https://despensa.bodegaaurrera.com.mx/search?q={ingrediente}",
-    "typeResponse": "html"
   }
 ]

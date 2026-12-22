@@ -132,6 +132,7 @@ def vtex_to_rows(products: list[VtexProduct]) -> list[dict]:
                 continue
             o = seller.offer
             rows.append({
+                "id": it.item_id,
                 "producto": it.name or p.product_name, "marca": p.brand,
                 "precio": o.price, "precio_lista": o.list_price,
                 "unidad_venta": it.measurement_unit.value,
@@ -161,6 +162,7 @@ def parse_soriana(body: str) -> list[dict]:
         p = float(price.group(1).replace(",", ""))
         lst, unit, link = SORIANA_LIST.search(t), SORIANA_UNIT.search(t), SORIANA_LINK.search(t)
         rows.append({
+            "id": t.split('"', 1)[0],
             "producto": name.group(1), "marca": "",
             "precio": p, "precio_lista": float(lst.group(1)) if lst else p,
             "unidad_venta": "kg" if unit and "KG" in unit.group(1).upper() else "un",

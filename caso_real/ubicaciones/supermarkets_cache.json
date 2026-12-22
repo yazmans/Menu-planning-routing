@@ -168,5 +168,307 @@
       "lon": -96.7242702,
       "address": "Avenida de la Independencia, Oaxaca, 68000"
     }
+  ],
+  "17.060,-96.725,5000": [
+    {
+      "name": "Chedraui",
+      "lat": 17.0787437,
+      "lon": -96.7418989,
+      "address": "Calzada Francisco I. Madero 1322, Oaxaca, 68030"
+    },
+    {
+      "name": "Chedraui",
+      "lat": 17.0784125,
+      "lon": -96.7086452,
+      "address": "Heróica Escuela Naval Militar, Colonia Reforma, Oaxaca, 68050"
+    },
+    {
+      "name": "Chedraui",
+      "lat": 17.0251518,
+      "lon": -96.7285005,
+      "address": "Privada de Camino a Coyotepec, 68166"
+    },
+    {
+      "name": "Bodega Aurrera",
+      "lat": 17.0984421,
+      "lon": -96.7484496,
+      "address": "Privada Pinos, Oaxaca, 68013"
+    },
+    {
+      "name": "Bodega Aurrera",
+      "lat": 17.0451805,
+      "lon": -96.7299174,
+      "address": "Carretera Oaxaca-Zimatlán de Álvarez 2012, Oaxaca, 68150"
+    },
+    {
+      "name": "MEGA Soriana",
+      "lat": 17.0807018,
+      "lon": -96.7116219,
+      "address": "Avenida Fuerza Área Mexicana, Colonia Union y Progreso, Oaxaca, 68050"
+    },
+    {
+      "name": "Bodega Aurrera",
+      "lat": 17.07997,
+      "lon": -96.7115745,
+      "address": "Calle Dalias, Colonia América Norte, Oaxaca, 68050"
+    },
+    {
+      "name": "Waldos",
+      "lat": 17.0594557,
+      "lon": -96.7128407,
+      "address": "Prolongación Calzada de la República 102, Oaxaca, 68115"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0807739,
+      "lon": -96.7128894,
+      "address": "Calle Jazmines, INFONAVIT 1º de Mayo 4ª Etapa, Oaxaca, 68050"
+    },
+    {
+      "name": "La Soledad",
+      "lat": 17.077392,
+      "lon": -96.7084289,
+      "address": "Calle Azucenas, Colonia América Norte, Oaxaca, 71245"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0818674,
+      "lon": -96.7192006,
+      "address": "Calzada Porfirio Díaz, Colonia Reforma, Oaxaca, 69050"
+    },
+    {
+      "name": "Comercial Meraz",
+      "lat": 17.0245956,
+      "lon": -96.7093948,
+      "address": "Calzada Luis Echeverría Álvarez, 71236"
+    },
+    {
+      "name": "Piticó Express",
+      "lat": 17.0502502,
+      "lon": -96.7137624,
+      "address": "Calle Huerto los Laureles, Oaxaca, 68120"
+    },
+    {
+      "name": "Minisuper El Salto del Agua",
+      "lat": 17.083122,
+      "lon": -96.72234,
+      "address": "Coronel Luis Fernández del Campo, Oaxaca, 68048"
+    },
+    {
+      "name": "Pitico",
+      "lat": 17.0782694,
+      "lon": -96.7122243,
+      "address": "Heróica Escuela Naval Militar, Colonia Reforma, Oaxaca, 68050"
+    },
+    {
+      "name": "Piticó Express",
+      "lat": 17.0621823,
+      "lon": -96.726567,
+      "address": "Calle del 20 de Noviembre, Oaxaca, 68001"
+    },
+    {
+      "name": "MEGA Soriana",
+      "lat": 17.0420828,
+      "lon": -96.7156662,
+      "address": "Quinta Privada de Vicente Guerrero, Oaxaca, 68133"
+    },
+    {
+      "name": "Mini Super",
+      "lat": 17.0571106,
+      "lon": -96.7146632,
+      "address": "Calle de Cristóbal Colón 1001, Oaxaca, 68115"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0640572,
+      "lon": -96.7252113,
+      "address": "Calle de Manuel García Vigil, Oaxaca, 68001"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0814847,
+      "lon": -96.7608107,
+      "address": "Avenida Libertad, 71222"
+    },
+    {
+      "name": "MEGA Soriana",
+      "lat": 17.063447,
+      "lon": -96.7336628,
+      "address": "Calzada Francisco I. Madero, Oaxaca, 71224"
+    },
+    {
+      "name": "Frutería",
+      "lat": 17.066119,
+      "lon": -96.729431,
+      "address": "Calle Panorámica del Fortín, Oaxaca, 71224"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.068516,
+      "lon": -96.7213153,
+      "address": "Calle de la Reforma, Oaxaca, 68080"
+    },
+    {
+      "name": "Commercial Meraz",
+      "lat": 17.0581214,
+      "lon": -96.7254208,
+      "address": "Calle de Carlos María Bustamante, Oaxaca, 68000"
+    },
+    {
+      "name": "MEGA Soriana",
+      "lat": 17.040021,
+      "lon": -96.7130086,
+      "address": "Privada de Plaza del Valle, Oaxaca, 68133"
+    },
+    {
+      "name": "Abarrotes La Soledad",
+      "lat": 17.0889308,
+      "lon": -96.716712,
+      "address": "Avenida México 68 68 104, INFONAVIT 1º de Mayo 3ª Etapa, Oaxaca, 68020"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0741437,
+      "lon": -96.7163654,
+      "address": "Calle Emilio Carranza, Colonia Reforma, Oaxaca, 68051"
+    },
+    {
+      "name": "Central de Abastos Oaxaca",
+      "lat": 17.0583063,
+      "lon": -96.7335776,
+      "address": "Andador Oriente, Oaxaca, 68091"
+    },
+    {
+      "name": "Bodega Aurrera",
+      "lat": 17.0745596,
+      "lon": -96.7580408,
+      "address": "Avenida Libertad, Oaxaca, 68143"
+    },
+    {
+      "name": "Piticó Express",
+      "lat": 17.0974069,
+      "lon": -96.7137989,
+      "address": "Calle Jacarandas, Oaxaca, 68020"
+    },
+    {
+      "name": "Soriana Híper",
+      "lat": 17.0421738,
+      "lon": -96.7160936,
+      "address": "Quinta Privada de Vicente Guerrero, Oaxaca, 68133"
+    },
+    {
+      "name": "Tartamiel",
+      "lat": 17.0598909,
+      "lon": -96.7337887,
+      "address": "Andador Oriente, Oaxaca, 68090"
+    },
+    {
+      "name": "Mercado Independencia",
+      "lat": 17.0872967,
+      "lon": -96.7028089,
+      "address": "Avenida Independencia, Oaxaca, 68025"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0750144,
+      "lon": -96.7128787,
+      "address": "Avenida Belisario Domínguez, Colonia América Norte, Oaxaca, 68050"
+    },
+    {
+      "name": "Chedraui",
+      "lat": 17.052167,
+      "lon": -96.7167882,
+      "address": "Avenida Oaxaca, Oaxaca, 68120"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0560914,
+      "lon": -96.723799,
+      "address": "Calle de Manuel Fernández Fiallo, Oaxaca, 68000"
+    },
+    {
+      "name": "El Shaddai",
+      "lat": 17.0565646,
+      "lon": -96.7297099,
+      "address": "Calle de Gustavo Díaz Ordáz 710, Oaxaca, 68090"
+    },
+    {
+      "name": "Tegate",
+      "lat": 17.0734392,
+      "lon": -96.7379004,
+      "address": "Calle Niños Héroes, Oaxaca, 68034"
+    },
+    {
+      "name": "Super pits 24h",
+      "lat": 17.0639827,
+      "lon": -96.7240437,
+      "address": "Calle de Macedonio Alcalá, Oaxaca, 68001"
+    },
+    {
+      "name": "Súper P",
+      "lat": 17.0582837,
+      "lon": -96.725263,
+      "address": "Calle de Carlos María Bustamante 113, Oaxaca, 68000"
+    },
+    {
+      "name": "Piticó Express",
+      "lat": 17.0697662,
+      "lon": -96.7168227,
+      "address": "Calle del 5 de Mayo, Oaxaca, 68080"
+    },
+    {
+      "name": "Piticó Mini",
+      "lat": 17.0706623,
+      "lon": -96.7148328,
+      "address": "Calzada Niños Héroes de Chapultepec, Oaxaca, 68080"
+    },
+    {
+      "name": "Piticó Express",
+      "lat": 17.0723029,
+      "lon": -96.722024,
+      "address": "Calzada Niños Héroes de Chapultepec, Oaxaca, 68080"
+    },
+    {
+      "name": "(sin nombre)",
+      "lat": 17.017123,
+      "lon": -96.7523509,
+      "address": "Camino Antiguo a Cuilapam, 71232"
+    },
+    {
+      "name": "CHEDRAHUI",
+      "lat": 17.1034588,
+      "lon": -96.7518201,
+      "address": "Carretera Panamericana (Carretera internacional Cristóbal Colón), Oaxaca, 68144"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0992928,
+      "lon": -96.7503328,
+      "address": "Calle Abraham Castellanos, Oaxaca, 68013"
+    },
+    {
+      "name": "Tienda IMSS",
+      "lat": 17.0630917,
+      "lon": -96.7193212,
+      "address": "Calle de los Libres, Oaxaca, 68000"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.086356,
+      "lon": -96.7319693,
+      "address": "Calle Monte Blanco, Oaxaca, 68045"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0761283,
+      "lon": -96.7194895,
+      "address": "Calzada Porfirio Díaz, Oaxaca, 68051"
+    },
+    {
+      "name": "Piticó",
+      "lat": 17.0787091,
+      "lon": -96.7223446,
+      "address": "Calle José López Alavez 1518, Oaxaca, 68040"
+    }
   ]
 }
